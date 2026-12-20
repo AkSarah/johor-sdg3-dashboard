@@ -212,7 +212,7 @@ with row1_col1:
 
 # GRAPH 4 (Easy-to-Read Version): Traffic-Light Risk Bar + Last 10 Weeks Trend
 with row1_col2:
-    st.subheader("4️⃣ Predictive: Surge Risk (Easy to Read)")
+    st.subheader("4️⃣ Predictive: Surge Risk ")
 
     # 1. Horizontal traffic-light bar for the current week
     fig_bar_status = go.Figure()
@@ -260,10 +260,15 @@ with row1_col2:
         )
         st.plotly_chart(fig_trend, use_container_width=True)
 
-# GRAPH 2: Diagnostic — Correlation Heatmap (Cases + Vaccine + Weather)
+row2_col1, row2_col2 = st.columns(2)
+
+# GRAPH 2: Diagnostic — Correlation Heatmap (All 3 Datasets)
 with row2_col1:
     st.subheader("2️⃣ Diagnostic: Correlation Heatmap (All 3 Datasets)")
-    diag_cols = ['log_cases', 'log_cases_lag1', 'precip_lag2', 'temp_lag2', 'humidity_lag2', 'unvax_share', 'cluster_share']
+    diag_cols = [
+        'log_cases', 'log_cases_lag1', 'precip_lag2',
+        'temp_lag2', 'humidity_lag2', 'unvax_share', 'cluster_share'
+    ]
     corr_matrix = filtered_df[diag_cols].corr().round(2)
     fig2 = px.imshow(
         corr_matrix, text_auto=True, aspect="auto",
