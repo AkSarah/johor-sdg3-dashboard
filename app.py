@@ -250,20 +250,39 @@ with row2_col1:
     fig2.update_layout(height=380, margin=dict(l=20, r=20, t=30, b=20))
     st.plotly_chart(fig2, use_container_width=True)
 
-# GRAPH 3: Diagnostic — Lagged Climate vs Log Cases OLS Scatter
+# GRAPH 3: Diagnostic — Lagged Climate vs Log Cases OLS Scatter (NumPy trendline)
 with row2_col2:
     st.subheader("3️⃣ Diagnostic: 2-Week Lagged Climate vs. Log(Cases)")
+    scatter_df = filtered_df.dropna(subset=[climate_var, 'log_cases', 'unvax_share']).copy()
+
     fig3 = px.scatter(
-        filtered_df.dropna(subset=[climate_var, 'log_cases', 'unvax_share']),
-        x=climate_var, y='log_cases',
-        color='unvax_share', color_continuous_scale='Viridis',
-        trendline="ols",
+        scatter_df,
+        x=climate_var,
+        y='log_cases',
+        color='unvax_share',
+        color_continuous_scale='Viridis',
         labels={
             climate_var: climate_var.replace('_lag2', ' (2-Week Lag)'),
             'log_cases': 'Log(Weekly Cases + 1)',
             'unvax_share': 'Unvax Share'
         }
     )
+
+    if len(scatter_df) >= 2:
+        x_vals = scatter_df[climate_var].to_numpy()
+        y_vals = scatter_df['log_cases'].to_numpy()
+        slope, intercept = np.polyfit(x_vals, y_vals, 1)
+        x_line = np.linspace(x_vals.min(), x_vals.max(), 100)
+        y_line = slope * x_line + intercept
+
+        fig3.add_trace(go.Scatter(
+            x=x_line,
+            y=y_line,
+            mode='lines',
+            name=f'OLS Fit (slope={slope:.2f})',
+            line=dict(color='#ef4444', width=2.5, dash='dash')
+        ))
+
     fig3.update_layout(height=380, margin=dict(l=20, r=20, t=30, b=20))
     st.plotly_chart(fig3, use_container_width=True)
 
