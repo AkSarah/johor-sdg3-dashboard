@@ -210,33 +210,55 @@ with row1_col1:
     )
     st.plotly_chart(fig1, use_container_width=True)
 
-# GRAPH 4: Predictive — Early Warning Risk Gauge
+# GRAPH 4 (Easy-to-Read Version): Traffic-Light Risk Bar + Last 10 Weeks Trend
 with row1_col2:
-    st.subheader("4️⃣ Predictive: Early Warning Risk Gauge")
-    fig_gauge = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=risk_prob,
-        number={'suffix': "%"},
-        title={'text': "Next-Week Surge Probability"},
-        gauge={
-            'axis': {'range': [0, 100]},
-            'bar': {'color': "#1f2937"},
-            'steps': [
-                {'range': [0, 35], 'color': "#22c55e"},   # Green = Normal
-                {'range': [35, alert_threshold], 'color': "#f59e0b"},  # Amber = Moderate
-                {'range': [alert_threshold, 100], 'color': "#ef4444"}  # Red = Critical
-            ],
-            'threshold': {
-                'line': {'color': "black", 'width': 4},
-                'thickness': 0.75,
-                'value': alert_threshold
-            }
-        }
-    ))
-    fig_gauge.update_layout(height=380, margin=dict(l=20, r=20, t=40, b=20))
-    st.plotly_chart(fig_gauge, use_container_width=True)
+    st.subheader("4️⃣ Predictive: Surge Risk (Easy to Read)")
 
-row2_col1, row2_col2 = st.columns(2)
+    # 1. Horizontal traffic-light bar for the current week
+    fig_bar_status = go.Figure()
+    fig_bar_status.add_trace(go.Bar(x=[35], y=["Status"], orientation="h", name="Normal (<35%)", marker_color="#22c55e"))
+    fig_bar_status.add_trace(go.Bar(
+        x=[max(alert_threshold - 35, 0)], y=["Status"], orientation="h",
+        name=f"Watch (35–{alert_threshold-1}%)", marker_color="#f59e0b"
+    ))
+    fig_bar_status.add_trace(go.Bar(
+        x=[max(100 - alert_threshold, 0)], y=["Status"], orientation="h",
+        name=f"Critical (≥{alert_threshold}%)", marker_color="#ef4444"
+    ))
+    fig_bar_status.add_trace(go.Scatter(
+        x=[risk_prob], y=["Status"], mode="markers+text",
+        marker=dict(size=16, color="white", line=dict(color="black", width=2)),
+        text=[f"{risk_prob:.0f}%"], textposition="top center",
+        name="Current Risk", showlegend=False
+    ))
+    fig_bar_status.update_layout(
+        barmode="stack", xaxis=dict(range=[0, 100], title="Risk (%)"),
+        height=150, margin=dict(l=10, r=10, t=25, b=35)
+    )
+    st.plotly_chart(fig_bar_status, use_container_width=True)
+
+    # 2. Bar chart of the last 10 weeks (model probabilities)
+    recent_df = valid_latest.tail(10).copy()
+    if len(recent_df) > 0:
+        recent_probs = model.predict_proba(recent_df[features])[:, 1] * 100
+        bar_colors = [
+            "#ef4444" if p >= alert_threshold else ("#f59e0b" if p >= 35 else "#22c55e")
+            for p in recent_probs
+        ]
+        fig_trend = go.Figure(go.Bar(
+            x=recent_df["year_week"], y=recent_probs,
+            marker_color=bar_colors,
+            text=[f"{p:.0f}%" for p in recent_probs], textposition="outside"
+        ))
+        fig_trend.add_hline(
+            y=alert_threshold, line_dash="dash", line_color="#ef4444",
+            annotation_text=f"Limit {alert_threshold}%", annotation_position="top left"
+        )
+        fig_trend.update_layout(
+            yaxis=dict(range=[0, 110], title="Risk (%)"),
+            xaxis_title="Week", height=230, margin=dict(l=10, r=10, t=15, b=30)
+        )
+        st.plotly_chart(fig_trend, use_container_width=True)
 
 # GRAPH 2: Diagnostic — Correlation Heatmap (Cases + Vaccine + Weather)
 with row2_col1:
