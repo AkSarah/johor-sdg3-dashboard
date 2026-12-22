@@ -325,7 +325,7 @@ if risk_prob >= alert_threshold:
     **Recommended Action Protocols:**
     * **Hospital Capacity:** Activate surge bed allocation protocols and alert district public health units in Johor.
     * **Targeted Intervention:** Prioritize booster & unvaccinated outreach (`unvax_share` monitoring) in active cluster areas.
-    * **Vector & Environmental Monitoring:** Inspect weather-driven indoor crowding trends following recent temperature/rainfall shifts.
+    * **Indoor Air & Environmental Monitoring:** Inspect weather-driven indoor crowding trends following recent temperature/rainfall shifts.
     """)
 elif risk_prob >= 35:
     st.warning(f"**MODERATE WATCH ({risk_prob:.1f}% Risk)** — Elevated case activity detected near the 8-week adaptive threshold.")
